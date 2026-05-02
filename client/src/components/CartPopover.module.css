@@ -1,0 +1,24 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: rgb(0 0 0 / 0.2);
+  cursor: pointer;
+}
+
+.panelWrap {
+  position: absolute;
+  right: 1rem;
+  top: 5rem;
+  width: min(92vw, 26rem);
+}

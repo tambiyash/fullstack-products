@@ -1,5 +1,6 @@
 import { ProductCard } from "./ProductCard";
 import type { Product } from "../types/product";
+import styles from "./ProductGrid.module.css";
 
 interface ProductGridProps {
   products: Product[];
@@ -9,12 +10,12 @@ interface ProductGridProps {
 export function ProductGrid({ products, onAddToCart }: ProductGridProps) {
   return (
     <ul
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 list-none p-0 m-0"
+      className={styles.grid}
       role="list"
       aria-label="Product list"
     >
       {products.map((product) => (
-        <li key={product.id} className="min-h-0">
+        <li key={product.id} className={styles.item}>
           <ProductCard product={product} onAddToCart={onAddToCart} />
         </li>
       ))}

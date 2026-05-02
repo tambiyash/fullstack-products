@@ -1,24 +1,32 @@
 import { useMemo } from "react";
 import { formatPrice } from "../utils/product";
 import { useCartStore } from "../store/cartStore";
+import styles from "./CartLayout.module.css";
+
+export type CartLayoutVariant = "default" | "popover" | "sidebar";
 
 interface CartLayoutProps {
-  /** Optional close handler (used by popover) */
+  variant?: CartLayoutVariant;
   onClose?: () => void;
-  /** Outer container classes for the panel/card */
-  className?: string;
-  /** Max-height class for the scroll area */
-  scrollAreaClassName?: string;
-  /** ARIA label for the cart container */
   ariaLabel?: string;
-  /** Optional role for the cart container */
   role?: "dialog" | "complementary";
 }
 
+const shellClass: Record<CartLayoutVariant, string> = {
+  default: styles.shellDefault,
+  popover: styles.shellPopover,
+  sidebar: styles.shellSidebar,
+};
+
+const scrollClass: Record<CartLayoutVariant, string> = {
+  default: styles.scrollDefault,
+  popover: styles.scrollPopover,
+  sidebar: styles.scrollSidebar,
+};
+
 export function CartLayout({
+  variant = "default",
   onClose,
-  className,
-  scrollAreaClassName,
   ariaLabel = "Cart",
   role = "complementary",
 }: CartLayoutProps) {
@@ -40,68 +48,62 @@ export function CartLayout({
 
   return (
     <div
-      className={
-        className ??
-        "rounded-card bg-surface shadow-sm ring-1 ring-border"
-      }
+      className={shellClass[variant]}
       aria-label={ariaLabel}
       role={role}
     >
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <h2 className="text-lg font-semibold text-fg">Your Cart</h2>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700">
+      <div className={styles.header}>
+        <h2 className={styles.title}>Your Cart</h2>
+        <div className={styles.headerActions}>
+          <span className={styles.countBadge}>
             {totalItems} {totalItems === 1 ? "Item" : "Items"}
           </span>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border bg-surface text-fg hover:bg-bg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              className={styles.closeButton}
               aria-label="Close cart"
             >
-              <span aria-hidden className="text-lg leading-none">
+              <span aria-hidden className={styles.closeIcon}>
                 ×
               </span>
             </button>
           )}
         </div>
       </div>
-      <div className="h-px bg-border" />
+      <div className={styles.divider} />
 
-      <div className={scrollAreaClassName ?? "max-h-[60vh] overflow-auto px-5 py-4"}>
+      <div className={scrollClass[variant]}>
         {cartItems.length === 0 ? (
-          <p className="py-8 text-center text-muted">Your cart is empty.</p>
+          <p className={styles.empty}>Your cart is empty.</p>
         ) : (
-          <ul className="flex flex-col gap-4" role="list" aria-label="Cart items">
+          <ul className={styles.list} role="list" aria-label="Cart items">
             {cartItems.map((item) => (
-              <li key={item.product.id} className="flex items-center gap-3">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-bg ring-1 ring-border/60">
+              <li key={item.product.id} className={styles.item}>
+                <div className={styles.thumb}>
                   <img
                     src={item.product.image}
                     alt={item.product.title}
-                    className="h-full w-full object-cover"
                     loading="lazy"
                   />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-fg">
-                    {item.product.title}
-                  </p>
-                  <div className="mt-1 flex items-center gap-2 text-sm text-muted">
+                <div className={styles.itemBody}>
+                  <p className={styles.itemTitle}>{item.product.title}</p>
+                  <div className={styles.qtyRow}>
                     <span>Qty:</span>
                     <button
                       type="button"
                       onClick={() => decrement(item.product.id)}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-border bg-surface text-fg hover:bg-bg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                      className={styles.qtyButton}
                       aria-label={`Decrease ${item.product.title} quantity`}
                     >
-                      <span aria-hidden className="text-base leading-none">
+                      <span aria-hidden className={styles.qtyGlyph}>
                         –
                       </span>
                     </button>
                     <span
-                      className="min-w-6 text-center font-semibold text-fg"
+                      className={styles.qtyValue}
                       aria-label={`Cart quantity for ${item.product.title}: ${item.quantity}`}
                     >
                       {item.quantity}
@@ -109,20 +111,20 @@ export function CartLayout({
                     <button
                       type="button"
                       onClick={() => add(item.product)}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-brand-600 text-white hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                      className={styles.qtyButtonPlus}
                       aria-label={`Increase ${item.product.title} quantity`}
                     >
-                      <span aria-hidden className="text-base leading-none">
+                      <span aria-hidden className={styles.qtyGlyph}>
                         +
                       </span>
                     </button>
                   </div>
                 </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-base font-semibold text-brand-600">
+                <div className={styles.itemPrices}>
+                  <p className={styles.lineTotal}>
                     {formatPrice(item.product.price * item.quantity)}
                   </p>
-                  <p className="text-xs text-muted">
+                  <p className={styles.lineDetail}>
                     {formatPrice(item.product.price)} × {item.quantity}
                   </p>
                 </div>
@@ -132,18 +134,16 @@ export function CartLayout({
         )}
       </div>
 
-      <div className="px-5 pb-5">
-        <div className="flex items-center justify-between border-t border-border pt-4">
-          <span className="text-sm text-muted">Total:</span>
-          <span className="text-2xl font-semibold text-fg">
-            {formatPrice(totalPrice)}
-          </span>
+      <div className={styles.footer}>
+        <div className={styles.totalRow}>
+          <span className={styles.totalLabel}>Total:</span>
+          <span className={styles.totalValue}>{formatPrice(totalPrice)}</span>
         </div>
 
-        <div className="mt-4 flex justify-end">
+        <div className={styles.checkoutWrap}>
           <button
             type="button"
-            className="rounded-control bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-60"
+            className={styles.checkout}
             disabled={cartItems.length === 0}
           >
             Checkout
@@ -153,4 +153,3 @@ export function CartLayout({
     </div>
   );
 }
-

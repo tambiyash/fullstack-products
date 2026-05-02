@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import styles from "./AnimatedNumber.module.css";
 
 type Direction = "up" | "down";
 
 interface AnimatedNumberProps {
   value: number;
-  className?: string;
   ariaLabel?: string;
 }
 
-export function AnimatedNumber({ value, className, ariaLabel }: AnimatedNumberProps) {
+export function AnimatedNumber({ value, ariaLabel }: AnimatedNumberProps) {
   const prev = useRef<number>(value);
   const [direction, setDirection] = useState<Direction>("up");
 
@@ -19,19 +19,13 @@ export function AnimatedNumber({ value, className, ariaLabel }: AnimatedNumberPr
   }, [value]);
 
   return (
-    <span
-      className={className}
-      aria-label={ariaLabel}
-      aria-live="polite"
-      aria-atomic="true"
-    >
+    <span className={styles.numeric} aria-label={ariaLabel} aria-live="polite" aria-atomic="true">
       <span
         key={value}
-        className={direction === "up" ? "animate-count-up" : "animate-count-down"}
+        className={direction === "up" ? styles.innerUp : styles.innerDown}
       >
         {value}
       </span>
     </span>
   );
 }
-

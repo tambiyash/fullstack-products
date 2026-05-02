@@ -53,7 +53,7 @@ flowchart LR
 | Area | Role |
 |------|------|
 | **Repository root** | Bun `workspaces` (`client`, `server`), shared npm scripts, optional `docker-compose.yml` for Postgres |
-| **`client/`** | Vite + React 18 + TypeScript + Tailwind + Vitest + Testing Library |
+| **`client/`** | Vite + React 18 + TypeScript + CSS Modules + Vitest + Testing Library |
 | **`server/`** | Bun runs TypeScript: Express + `pg` + `dotenv` + `cors` |
 
 One lockfile at the root (`bun.lock`). Each package can still be deployed independently (static SPA vs Node process).
@@ -84,7 +84,7 @@ One lockfile at the root (`bun.lock`). Each package can still be deployed indepe
 - **`Navbar`** — mobile cart toggle and item count badge.
 - **`CartSidebar`** (large screens) / **`CartPopover`** (small screens) — wrap **`CartLayout`** (line items, qty controls, totals).
 - **`client/src/utils/product.ts`** — formatting helpers (`formatPrice`, `truncate`, etc.).
-- **Styles:** `client/src/index.css`, `client/src/styles/theme.css`, Tailwind utilities.
+- **Styles:** `client/src/index.css` (global base), `client/src/styles/theme.css` (design tokens), **CSS Modules** (`*.module.css`) co-located with components.
 
 ---
 

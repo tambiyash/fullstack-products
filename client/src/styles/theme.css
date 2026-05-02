@@ -1,6 +1,5 @@
-/* Tailwind v4 CSS-first theme tokens */
-@theme {
-  /* Brand palette (accessible blues) */
+/* Design tokens (consumed by CSS Modules and global base styles) */
+:root {
   --color-brand-50: #eff6ff;
   --color-brand-100: #dbeafe;
   --color-brand-200: #bfdbfe;
@@ -12,84 +11,54 @@
   --color-brand-800: #1e40af;
   --color-brand-900: #1e3a8a;
 
-  /* Semantic surfaces */
-  --color-bg: #f8fafc; /* slate-50-ish */
+  --color-bg: #f8fafc;
   --color-surface: #ffffff;
-  --color-border: #e5e7eb; /* gray-200 */
-  --color-fg: #0f172a; /* slate-900 */
-  --color-muted: #475569; /* slate-600 */
+  --color-border: #e5e7eb;
+  --color-fg: #0f172a;
+  --color-muted: #475569;
 
-  /* Status */
   --color-danger: #dc2626;
   --color-success: #16a34a;
 
-  /* Typography */
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji",
     "Segoe UI Symbol", sans-serif;
 
-  /* Radii */
   --radius-card: 12px;
   --radius-control: 10px;
 
-  /* Spacing guidelines (use Tailwind spacing in 8px steps: 2,4,6,8...) */
-  --space-step: 8px;
+  --breakpoint-lg: 1024px;
 }
 
-@layer base {
-  :root {
-    color-scheme: light;
-  }
-
-  html {
-    font-family: var(--font-sans);
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  body {
-    background: var(--color-bg);
-    color: var(--color-fg);
-  }
-
-  :focus-visible {
-    outline: 2px solid color-mix(in oklab, var(--color-brand-600) 75%, white);
-    outline-offset: 2px;
-  }
+:root {
+  color-scheme: light;
 }
 
-@layer utilities {
-  @keyframes count-up {
-    from {
-      transform: translateY(25%);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes count-down {
-    from {
-      transform: translateY(-25%);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-
-  .animate-count-up {
-    animation: count-up 160ms ease-out;
-    display: inline-block;
-  }
-
-  .animate-count-down {
-    animation: count-down 160ms ease-out;
-    display: inline-block;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
+html {
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--color-brand-600) 75%, white);
+  outline-offset: 2px;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}

@@ -2,6 +2,7 @@ import type { Product } from "../types/product";
 import { truncate, formatPrice, DESCRIPTION_MAX_LENGTH } from "../utils/product";
 import { useCartStore } from "../store/cartStore";
 import { AnimatedNumber } from "./AnimatedNumber";
+import styles from "./ProductCard.module.css";
 
 interface ProductCardProps {
   product: Product;
@@ -16,47 +17,43 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
 
   return (
     <article
-      className="flex h-full flex-col rounded-card bg-surface shadow-sm ring-1 ring-border/80 overflow-hidden"
+      className={styles.article}
       data-testid={`product-card-${product.id}`}
     >
-      <div className="relative h-52 w-full shrink-0 bg-bg">
+      <div className={styles.imageWrap}>
         <img
           src={product.image}
           alt={product.title}
-          className="h-full w-full object-contain"
+          className={styles.image}
           loading="lazy"
         />
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-4">
-        <p
-          className="text-xs font-medium uppercase tracking-wide text-brand-600"
-          data-testid="product-category"
-        >
+      <div className={styles.body}>
+        <p className={styles.category} data-testid="product-category">
           {product.category}
         </p>
-        <h2 className="text-fg font-semibold line-clamp-2" data-testid="product-title">
+        <h2 className={styles.title} data-testid="product-title">
           {product.title}
         </h2>
-        <p className="text-sm text-muted line-clamp-2 flex-1" data-testid="product-description">
+        <p className={styles.description} data-testid="product-description">
           {truncatedDescription}
         </p>
-        <p className="text-lg font-semibold text-brand-600" data-testid="product-price">
+        <p className={styles.price} data-testid="product-price">
           {formatPrice(product.price)}
         </p>
-        <div className="mt-2 flex items-stretch gap-2">
+        <div className={styles.actions}>
           <button
             type="button"
             onClick={() => decrement(product.id)}
-            className={[
-              "inline-flex items-center justify-center rounded-control border border-border bg-surface text-fg shadow-sm",
-              "hover:bg-bg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2",
-              "transition-all duration-200 ease-out overflow-hidden",
-              quantity > 0 ? "w-12 opacity-100 translate-x-0" : "w-0 opacity-0 -translate-x-2 border-transparent",
-            ].join(" ")}
+            className={
+              quantity > 0
+                ? `${styles.btnDecrement} ${styles.btnDecrementVisible}`
+                : `${styles.btnDecrement} ${styles.btnDecrementHidden}`
+            }
             aria-label={`Decrease ${product.title} quantity`}
             disabled={quantity <= 0}
           >
-            <span aria-hidden className="text-xl leading-none">
+            <span aria-hidden className={styles.decrementGlyph}>
               –
             </span>
           </button>
@@ -64,18 +61,13 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
           <button
             type="button"
             onClick={() => increment(product)}
-            className={[
-              "flex items-center justify-center gap-2 rounded-control bg-brand-600 px-4 py-2.5 text-sm font-medium text-white",
-              "hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-60",
-              "transition-[flex] duration-200 ease-out",
-              quantity > 0 ? "flex-1" : "w-full",
-            ].join(" ")}
+            className={`${styles.btnAdd} ${quantity > 0 ? styles.btnAddSplit : styles.btnAddFull}`}
             aria-label={`Add ${product.title} to cart`}
           >
-            <span className="whitespace-nowrap">Add to cart</span>
-            <span className="relative inline-flex items-center">
+            <span className={styles.addLabel}>Add to cart</span>
+            <span className={styles.iconGroup}>
               <svg
-                className="h-4 w-4"
+                className={styles.cartIcon}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -89,10 +81,9 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
                 />
               </svg>
               {quantity > 0 && (
-                <span className="absolute -right-2 -top-2 text-[11px] font-extrabold leading-none text-white drop-shadow-sm">
+                <span className={styles.qtyBadge}>
                   <AnimatedNumber
                     value={quantity}
-                    className="tabular-nums"
                     ariaLabel={`${quantity} of this item in cart`}
                   />
                 </span>

@@ -1,0 +1,35 @@
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes countUp {
+  from {
+    transform: translateY(25%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes countDown {
+  from {
+    transform: translateY(-25%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.innerUp {
+  animation: countUp 160ms ease-out;
+  display: inline-block;
+}
+
+.innerDown {
+  animation: countDown 160ms ease-out;
+  display: inline-block;
+}
