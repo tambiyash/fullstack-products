@@ -1,6 +1,6 @@
 # Product Listing Page — Monorepo
 
-A **product listing page (PLP)** with cart UI: **React** frontend, **Express** API, **PostgreSQL** catalog. The client originally targeted a static JSON URL; this repo adds a first-party API and database while keeping the same product JSON shape.
+A **product listing page (PLP)** with cart UI: **React** frontend loads the catalog via **`GET /products`** on the same app backend; **Express** serves that route from **PostgreSQL** (same JSON shape as the original assignment dataset).
 
 ## Quick start
 
@@ -68,9 +68,7 @@ One lockfile at the root (`bun.lock`). Each package can still be deployed indepe
 
 - `client/src/hooks/useProducts.ts` — triggers fetch on mount via the products store.
 - `client/src/store/productsStore.ts` — `products`, `loading`, `error`, `fetchProducts()` using `fetch` + JSON parse into `Product[]`.
-- `client/src/utils/api.ts` — `PRODUCTS_API_URL`:
-  - **Development:** `"/products"` (relative) so the browser talks to Vite, which **proxies** to the API (`client/vite.config.ts` → `http://localhost:3000`).
-  - **Production build:** defaults to the public assignment JSON URL unless `VITE_PRODUCTS_URL` is set to your deployed API.
+- `client/src/utils/api.ts` — **`PRODUCTS_API_URL` is always `"/products"`** (relative to the page origin). The Express app serves this from PostgreSQL. Vite **proxies** `/products` to `http://localhost:3000` during **`dev`** and **`preview`** (see `client/vite.config.ts`). For real production, serve the SPA behind the same host as the API or a reverse proxy that forwards `/products` to the Node service.
 
 ### Cart (client-only)
 
@@ -133,7 +131,7 @@ The query in `GET /products` uses `json_build_object` so the API response mirror
 ## Environment
 
 - **`server/.env`** — copy from `server/.env.example`. `DATABASE_URL` must be a full Postgres URL (include password for TCP + SCRAM). Docker Compose defaults are documented in `.env.example`.
-- **`client`:** optional `VITE_PRODUCTS_URL` for production builds pointing at your API.
+- **`client`:** no env vars required for the product endpoint; deploy the API so **`GET /products`** is available on the same origin as the SPA (or adjust your reverse proxy).
 
 ---
 

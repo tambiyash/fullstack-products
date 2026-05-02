@@ -1,15 +1,20 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+const productsProxy = {
+  "/products": {
+    target: "http://localhost:3000",
+    changeOrigin: true,
+  },
+} as const;
+
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: {
-      "/products": {
-        target: "http://localhost:3000",
-        changeOrigin: true,
-      },
-    },
+    proxy: { ...productsProxy },
+  },
+  preview: {
+    proxy: { ...productsProxy },
   },
   test: {
     globals: true,
