@@ -1,0 +1,17 @@
+{
+  "name": "equal-experts-plp-monorepo",
+  "private": true,
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently -n client,server -c blue,green \"bun run --filter client dev\" \"bun run --filter server dev\"",
+    "build": "bun run --filter client build",
+    "test": "bun run --filter client test:run",
+    "lint": "bun run --filter client lint",
+    "db:up": "docker info >/dev/null 2>&1 || (echo '' && echo 'Docker is not running or not installed.' && echo '  • macOS: open Docker Desktop and wait until it says running, then run this again.' && echo '  • Or use Colima: colima start' && echo '  • Or skip Docker: install Postgres (e.g. brew install postgresql@16), start it, set server/.env DATABASE_URL, then bun run db:setup' && echo '' && exit 1); docker compose up -d",
+    "db:down": "docker compose down",
+    "db:setup": "bun run --filter server db:setup"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

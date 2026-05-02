@@ -1,0 +1,3 @@
+# Avoid clonefile/hardlink failures on external volumes (EXDEV). Hoisted linker is more reliable across volumes.
+[install]
+linker = "hoisted"
