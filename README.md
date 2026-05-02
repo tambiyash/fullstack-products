@@ -70,10 +70,11 @@ One lockfile at the root (`bun.lock`). Each package can still be deployed indepe
 - `client/src/store/productsStore.ts` — `products`, `loading`, `error`, `fetchProducts()` using `fetch` + JSON parse into `Product[]`.
 - `client/src/utils/api.ts` — **`PRODUCTS_API_URL` is always `"/products"`** (relative to the page origin). The Express app serves this from PostgreSQL. Vite **proxies** `/products` to `http://localhost:3000` during **`dev`** and **`preview`** (see `client/vite.config.ts`). For real production, serve the SPA behind the same host as the API or a reverse proxy that forwards `/products` to the Node service.
 
-### Cart (client-only)
+### Cart (server-backed)
 
-- `client/src/store/cartStore.ts` — normalized `Record<productId, CartItem>`, mobile cart open state, actions (`add`, `decrement`, `remove`, `clear`, `open` / `close` / `toggle`).
-- **Not persisted server-side** in this project; refreshing the page clears the cart unless you add storage or APIs later.
+- `client/src/utils/cartStorage.ts` — persists **`ee_cart_id`** in `localStorage`.
+- `client/src/utils/cartApi.ts` — `fetch` helpers for `/carts` routes.
+- `client/src/store/cartStore.ts` — **`hydrateFromApi`**, **`add`**, **`decrement`**, **`remove`**, **`clear`** call the API and set `items` from JSON (anonymous cart per browser).
 
 ### UI composition
 
@@ -90,7 +91,7 @@ One lockfile at the root (`bun.lock`). Each package can still be deployed indepe
 
 ### Runtime and configuration
 
-- `server/src/index.ts` — Express app, `cors`, JSON body parser (reserved for future mutations), routes.
+- `server/src/index.ts` — Express app, `cors`, `express.json()` for cart bodies, routes.
 - `server/src/db/pool.ts` — shared `pg` `Pool` from `DATABASE_URL` (via `dotenv`; parsed with `pg-connection-string` for correct SCRAM `password` handling).
 
 ### HTTP API
@@ -99,11 +100,18 @@ One lockfile at the root (`bun.lock`). Each package can still be deployed indepe
 |----------|-------------|
 | `GET /health` | Liveness probe (`{ ok: true }`) |
 | `GET /products` | Product array matching the assignment JSON shape (`rating: { rate, count }`) |
+| `POST /carts` | Create an anonymous cart; returns `{ id: "<uuid>" }` |
+| `GET /carts/:cartId` | Cart snapshot `{ items: Record<productId, { product, quantity }> }` |
+| `POST /carts/:cartId/add` | Body `{ productId }` — increment line quantity (upsert) |
+| `POST /carts/:cartId/decrement` | Body `{ productId }` — decrement; removes row at zero |
+| `DELETE /carts/:cartId/items/:productId` | Remove a line |
+| `DELETE /carts/:cartId/items` | Clear all lines |
 
 ### Data layer
 
-- **`server/src/scripts/migrate.ts`** — creates `products` table (scalar columns; rating stored as `rating_rate` + `rating_count`).
+- **`server/src/scripts/migrate.ts`** — creates `products`, **`carts`** (uuid PK), and **`cart_items`** (composite PK, FKs to `carts` and `products`).
 - **`server/src/scripts/seed.ts`** — loads `server/data/products.json`, **upserts** with `ON CONFLICT (id) DO UPDATE`.
+- **`server/src/cartRoutes.ts`** — cart HTTP handlers and SQL.
 - **`bun run db:setup`** (from root: same via workspace filter) runs migrate then seed.
 
 The query in `GET /products` uses `json_build_object` so the API response mirrors the original static file layout.
@@ -117,6 +125,8 @@ The query in `GET /products` uses `json_build_object` so the API response mirror
 3. Vite **proxies** to `http://localhost:3000/products`.
 4. Express queries Postgres and returns a JSON array.
 5. Zustand `productsStore` updates; **`App`** renders **`ProductGrid`** or error/loading UI.
+
+**Cart:** on load, **`hydrateFromApi`** reads `ee_cart_id` from `localStorage` and **`GET /carts/:id`**. Add / decrement sync via **`POST .../add`** and **`POST .../decrement`**; the store replaces `items` from each response. Vite proxies **`/carts`** to the API in dev and preview.
 
 ---
 

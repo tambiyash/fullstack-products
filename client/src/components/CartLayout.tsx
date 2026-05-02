@@ -94,7 +94,7 @@ export function CartLayout({
                     <span>Qty:</span>
                     <button
                       type="button"
-                      onClick={() => decrement(item.product.id)}
+                      onClick={() => void decrement(item.product.id)}
                       className={styles.qtyButton}
                       aria-label={`Decrease ${item.product.title} quantity`}
                     >
@@ -110,7 +110,7 @@ export function CartLayout({
                     </span>
                     <button
                       type="button"
-                      onClick={() => add(item.product)}
+                      onClick={() => void add(item.product)}
                       className={styles.qtyButtonPlus}
                       aria-label={`Increase ${item.product.title} quantity`}
                     >

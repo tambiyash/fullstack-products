@@ -44,7 +44,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
         <div className={styles.actions}>
           <button
             type="button"
-            onClick={() => decrement(product.id)}
+            onClick={() => void decrement(product.id)}
             className={
               quantity > 0
                 ? `${styles.btnDecrement} ${styles.btnDecrementVisible}`
@@ -60,7 +60,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
 
           <button
             type="button"
-            onClick={() => increment(product)}
+            onClick={() => void increment(product)}
             className={`${styles.btnAdd} ${quantity > 0 ? styles.btnAddSplit : styles.btnAddFull}`}
             aria-label={`Add ${product.title} to cart`}
           >

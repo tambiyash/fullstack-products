@@ -1,6 +1,7 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import { registerCartRoutes } from "./cartRoutes";
 import { pool } from "./db/pool";
 
 const app = express();
@@ -8,6 +9,8 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.use(cors({ origin: true }));
 app.use(express.json());
+
+registerCartRoutes(app, pool);
 
 app.get("/health", (_req, res) => {
   res.json({ ok: true });

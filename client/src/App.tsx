@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useProducts } from "./hooks/useProducts";
 import { ProductGrid } from "./components/ProductGrid";
 import { LoadingState } from "./components/LoadingState";
@@ -11,6 +12,9 @@ import styles from "./App.module.css";
 export default function App() {
   const { products, loading, error, fetchProducts } = useProducts();
   const addToCart = useCartStore((s) => s.add);
+  useEffect(() => {
+    void useCartStore.getState().hydrateFromApi();
+  }, []);
 
   return (
     <div className={styles.root}>

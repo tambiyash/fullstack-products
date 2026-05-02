@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../../src/App";
 import { useCartStore } from "../../src/store/cartStore";
+import { installFetchMockWithCart } from "../installFetchMockWithCart";
 
 const mockProducts = [
   {
@@ -17,17 +18,8 @@ const mockProducts = [
 
 describe("App", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        return {
-          ok: true,
-          json: async () => mockProducts,
-        } as unknown as Response;
-      }) as unknown as typeof fetch
-    );
-
-    useCartStore.setState({ isOpen: false, items: {} });
+    installFetchMockWithCart(mockProducts);
+    useCartStore.setState({ isOpen: false, items: {}, hydrated: false });
   });
 
   it("renders navbar brand and cart toggle", async () => {
@@ -56,7 +48,6 @@ describe("App", () => {
       expect(screen.getByTestId("product-card-1")).toBeInTheDocument();
     });
 
-    // Add the same product twice
     await user.click(
       screen.getByRole("button", { name: /add fjallraven backpack to cart/i })
     );
@@ -64,23 +55,22 @@ describe("App", () => {
       screen.getByRole("button", { name: /add fjallraven backpack to cart/i })
     );
 
-    // Badge updates
-    expect(screen.getByLabelText(/2 items in cart/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText(/2 items in cart/i)).toBeInTheDocument();
+    });
 
-    // Open cart
     await user.click(screen.getByRole("button", { name: /toggle cart/i }));
     const dialog = screen.getByRole("dialog", { name: "Cart" });
     expect(dialog).toBeInTheDocument();
     expect(within(dialog).getByText("Your Cart")).toBeInTheDocument();
 
-    // Qty and line total (109.95 * 2 = 219.90)
     const cartItems = within(dialog).getByRole("list", { name: /cart items/i });
-    expect(
-      within(cartItems).getByLabelText(/cart quantity for fjallraven backpack:\s*2/i)
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        within(cartItems).getByLabelText(/cart quantity for fjallraven backpack:\s*2/i)
+      ).toBeInTheDocument();
+    });
     expect(within(dialog).getAllByText("$219.90")[0]).toBeInTheDocument();
-
-    // Total matches line total
     expect(within(dialog).getAllByText("$219.90")).toHaveLength(2);
   });
 });

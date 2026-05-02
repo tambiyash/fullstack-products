@@ -6,6 +6,10 @@ const productsProxy = {
     target: "http://localhost:3000",
     changeOrigin: true,
   },
+  "/carts": {
+    target: "http://localhost:3000",
+    changeOrigin: true,
+  },
 } as const;
 
 export default defineConfig({
